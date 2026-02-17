@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/docs/" />
+  <Folder Name="/src/">
+    <Project Path="QFinance.Api/QFinance.Api.csproj" Id="aeb3bf6f-d8f2-411a-b523-cdfeb2658fe5" />
+    <Project Path="QFinance.Application/QFinance.Application.csproj" Id="18e81e5e-1959-4e7c-b72d-31ac2b941683" />
+    <Project Path="QFinance.Domain/QFinance.Domain.csproj" Id="48c44cff-0633-43cb-ac7e-05cd85b78618" />
+    <Project Path="QFinance.Infrastructure/QFinance.Infrastructure.csproj" Id="98b4c25d-5efb-4456-9201-fd309685857b" />
+  </Folder>
+  <Folder Name="/test/" />
+</Solution>

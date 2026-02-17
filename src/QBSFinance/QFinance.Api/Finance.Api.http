@@ -1,0 +1,6 @@
+@QFinance.Api_HostAddress = http://localhost:5276
+
+GET {{QFinance.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
