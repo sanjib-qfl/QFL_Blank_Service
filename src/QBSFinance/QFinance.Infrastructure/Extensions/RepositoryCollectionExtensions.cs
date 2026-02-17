@@ -1,6 +1,6 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
-using QFinance.Infrastructure.IRepositories;
-using QFinance.Infrastructure.Repositories;
+using QFinance.Infrastructure.ReadDB.IRepositories;
+using QFinance.Infrastructure.ReadDB.Repositories;
 
 namespace QFinance.Infrastructure.Extensions
 {

@@ -1,7 +1,7 @@
-﻿using QFinance.Api.Models.Company;
-using QFinance.Domain.CommonModel;
+﻿using QFinance.Domain.CommonModel;
 using QFinance.Domain.DTOs;
 using QFinance.Domain.Entities;
+using QFinance.Domain.Models.Company;
 using System;
 using System.Collections.Generic;
 using System.Text;

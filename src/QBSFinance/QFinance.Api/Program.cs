@@ -1,12 +1,15 @@
 using Mapster;
 using MapsterMapper;
 using Microsoft.EntityFrameworkCore;
-using QFinance.Api.Middleware;
 using QFinance.Application;
-using QFinance.Infrastructure.Data;
+using QFinance.Application.StartedService;
 using QFinance.Infrastructure.Extensions;
 using QFinance.Infrastructure.Mapping;
+using QFinance.Infrastructure.Middleware;
+using QFinance.Infrastructure.ReadDB;
+using QFinance.Infrastructure.WriteDB;
 using Serilog;
+using StackExchange.Redis;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -30,16 +33,25 @@ builder.Services.AddMapster();
 //builder.Services.AddScoped<IMapper, ServiceMapper>();
 #endregion
 
-#region Dependency Injection
-builder.Services.AddRepositoryDependencyInjection();
-builder.Services.AddServiceDependencyInjection();
-#endregion
 
 #region DbContext
 builder.Services.AddDbContext<ReadDbContext>(options =>
     options.UseNpgsql(
         connectionString,
         x => x.MigrationsAssembly(typeof(ReadDbContext).Assembly.FullName)));
+
+builder.Services.AddDbContext<WriteDBContext>(options =>
+    options.UseNpgsql(
+        builder.Configuration.GetConnectionString("WriteConnection"),
+        x => x.MigrationsAssembly(typeof(WriteDBContext).Assembly.FullName)));
+
+//Redis Cache
+builder.Services.AddStackExchangeRedisCache(options =>
+{
+    options.Configuration = builder.Configuration["Redis:ConnectionString"];
+    options.InstanceName = "MyApp_";
+});
+
 #endregion
 
 #region Controllers
@@ -58,6 +70,13 @@ builder.Services.AddSwaggerGen(options =>
     });
 });
 #endregion
+builder.Services.AddHostedService<CachePreloadService>();
+
+#region Dependency Injection
+builder.Services.AddRepositoryDependencyInjection();
+builder.Services.AddServiceDependencyInjection();
+#endregion
+
 
 var app = builder.Build();
 

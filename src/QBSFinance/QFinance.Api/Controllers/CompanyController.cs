@@ -1,7 +1,7 @@
 ﻿using MapsterMapper;
 using Microsoft.AspNetCore.Mvc;
-using QFinance.Api.Models.Company;
 using QFinance.Application.Interfaces;
+using QFinance.Domain.Models.Company;
 
 namespace QFinance.Api.Controllers
 {

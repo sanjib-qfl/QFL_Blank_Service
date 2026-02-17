@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace QFinance.Api.Models.Company
+namespace QFinance.Domain.Models.Company
 {
     public class CompanyAddRequestModel : baseRequestModel
     {

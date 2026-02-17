@@ -1,13 +1,11 @@
 ﻿using MapsterMapper;
-using Microsoft.AspNetCore.Http.HttpResults;
-using QFinance.Api.Middleware;
-using QFinance.Api.Models.Company;
 using QFinance.Application.Interfaces;
 using QFinance.Domain.CommonModel;
 using QFinance.Domain.DTOs;
 using QFinance.Domain.Entities;
-using QFinance.Infrastructure.IRepositories;
-using static Microsoft.EntityFrameworkCore.DbLoggerCategory.Database;
+using QFinance.Domain.Models.Company;
+using QFinance.Infrastructure.Middleware;
+using QFinance.Infrastructure.ReadDB.IRepositories;
 
 namespace QFinance.Application.Services
 {

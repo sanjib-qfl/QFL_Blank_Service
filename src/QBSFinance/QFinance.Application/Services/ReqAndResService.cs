@@ -1,8 +1,9 @@
 ﻿using Microsoft.AspNetCore.Http.HttpResults;
 using QFinance.Application.Interfaces;
+using QFinance.Application.RedisService;
 using QFinance.Domain.CommonModel;
 using QFinance.Domain.Entities;
-using QFinance.Infrastructure.IRepositories;
+using QFinance.Infrastructure.ReadDB.IRepositories;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -11,10 +12,10 @@ namespace QFinance.Application.Services
 {
     public class ReqAndResService : IReqAndResService
     {
-        private readonly IApplicationMessageRepository _applicationMessageRepo;
-        public ReqAndResService(IApplicationMessageRepository applicationMessageRepo)
+        private readonly IRedisCasheService _RedisService;
+        public ReqAndResService(IRedisCasheService redisService)
         {
-            _applicationMessageRepo = applicationMessageRepo;
+            _RedisService = redisService;
         }
 
         public async Task<ApiResponse<T>> Success<T>(int messageCode, T data)
@@ -57,7 +58,6 @@ namespace QFinance.Application.Services
             return new ApiResponse<T?>
             {
                 Status = appMessage.Status,
-
                 MessageCode = appMessage.MessageCode,
                 Message = appMessage.Message,
                 Data = data
@@ -68,14 +68,11 @@ namespace QFinance.Application.Services
 
         private async Task<ApplicationMessageTemplete> GetApplicationMessage(int messageCode)
         {
-            var message = await _applicationMessageRepo.FindFirstOrDefaultAsync(x => x.MessageCode == messageCode);
+            var messageList = await _RedisService.GetAsync<List<ApplicationMessageTemplete>>("App_Messages");
+            var message = messageList?.Find(m => m.MessageCode == messageCode);
             if (message == null)
             {
-                return new ApplicationMessageTemplete
-                {
-                    MessageCode = messageCode,
-                    Message = "Undefined message code"
-                };
+                return new ApplicationMessageTemplete();
             }
             return message;
         }

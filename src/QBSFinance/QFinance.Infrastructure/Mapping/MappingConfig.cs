@@ -1,7 +1,7 @@
 ﻿using Mapster;
-using QFinance.Api.Models.Company;
 using QFinance.Domain.DTOs;
 using QFinance.Domain.Entities;
+using QFinance.Domain.Models.Company;
 
 
 namespace QFinance.Infrastructure.Mapping

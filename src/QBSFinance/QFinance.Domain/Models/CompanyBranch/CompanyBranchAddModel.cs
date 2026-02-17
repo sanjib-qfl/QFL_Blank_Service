@@ -1,4 +1,4 @@
-﻿namespace QFinance.Api.Models.CompanyBranch
+﻿namespace QFinance.Domain.Models.CompanyBranch
 {
     public class CompanyBranchAddModel
     {
