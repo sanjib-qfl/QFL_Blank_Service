@@ -2,12 +2,12 @@ using Mapster;
 using MapsterMapper;
 using Microsoft.EntityFrameworkCore;
 using QFinance.Application;
+using QFinance.Application.Middleware;
 using QFinance.Application.StartedService;
+using QFinance.Infrastructure.DBContext.ReadDB;
+using QFinance.Infrastructure.DBContext.WriteDB;
 using QFinance.Infrastructure.Extensions;
 using QFinance.Infrastructure.Mapping;
-using QFinance.Infrastructure.Middleware;
-using QFinance.Infrastructure.ReadDB;
-using QFinance.Infrastructure.WriteDB;
 using Serilog;
 using StackExchange.Redis;
 
@@ -26,30 +26,27 @@ builder.Host.UseSerilog((context, lc) => lc
 
 
 #region Mapster
+
+//Default
 builder.Services.AddMapster();
-// Register Mapster
-//var config = TypeAdapterConfig.GlobalSettings;
-//builder.Services.AddSingleton(config);
-//builder.Services.AddScoped<IMapper, ServiceMapper>();
+builder.Services.RegisterMapsterConfiguration();
+
 #endregion
 
 
 #region DbContext
 builder.Services.AddDbContext<ReadDbContext>(options =>
-    options.UseNpgsql(
-        connectionString,
-        x => x.MigrationsAssembly(typeof(ReadDbContext).Assembly.FullName)));
+    options.UseNpgsql(connectionString));
 
 builder.Services.AddDbContext<WriteDBContext>(options =>
-    options.UseNpgsql(
-        builder.Configuration.GetConnectionString("WriteConnection"),
+    options.UseNpgsql(builder.Configuration.GetConnectionString("WriteConnection"),
         x => x.MigrationsAssembly(typeof(WriteDBContext).Assembly.FullName)));
 
 //Redis Cache
 builder.Services.AddStackExchangeRedisCache(options =>
 {
     options.Configuration = builder.Configuration["Redis:ConnectionString"];
-    options.InstanceName = "MyApp_";
+    options.InstanceName = "QFinance_";
 });
 
 #endregion
@@ -75,7 +72,20 @@ builder.Services.AddHostedService<CachePreloadService>();
 #region Dependency Injection
 builder.Services.AddRepositoryDependencyInjection();
 builder.Services.AddServiceDependencyInjection();
+builder.Services.AddFluentApiDependencyInjection();
 #endregion
+
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowAll",
+        policy =>
+        {
+            policy
+                .AllowAnyOrigin()
+                .AllowAnyHeader()
+                .AllowAnyMethod();
+        });
+});
 
 
 var app = builder.Build();
@@ -93,6 +103,7 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+app.UseCors("AllowAll");
 app.UseAuthorization();
 app.MapControllers();
 #endregion

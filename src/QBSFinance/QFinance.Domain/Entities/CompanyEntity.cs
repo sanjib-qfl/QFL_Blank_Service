@@ -5,9 +5,8 @@ using System.Text;
 
 namespace QFinance.Domain.Entities
 {
-    public class CompanyEntity
+    public class CompanyEntity : AuditEntity
     {
-        public long Id { get; set; }
 
         [Required]
         public string CompanyName { get; set; } = null!;
@@ -36,18 +35,10 @@ namespace QFinance.Domain.Entities
         [Required]
         public string Currency { get; set; } = null!;
 
-        public bool IsActive { get; set; }
-
-        public string CreatedBy { get; set; }
-
-        public DateTime CreatedAt { get; set; }
-
-        public string? UpdatedBy { get; set; }
-
-        public DateTime? UpdatedAt { get; set; }
 
         // Navigation
         public ICollection<CompanyBranchEntity> CompanyBranches { get; set; }
             = new List<CompanyBranchEntity>();
+        
     }
 }

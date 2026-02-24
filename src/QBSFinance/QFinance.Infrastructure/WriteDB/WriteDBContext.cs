@@ -1,7 +1,9 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using QFinance.Domain.Entities;
+using QFinance.Infrastructure.ReadDB;
 using System;
 using System.Collections.Generic;
+using System.Reflection;
 using System.Text;
 
 namespace QFinance.Infrastructure.WriteDB
@@ -80,8 +82,26 @@ namespace QFinance.Infrastructure.WriteDB
                       .HasMaxLength(200);
             });
 
+            foreach (var entityType in modelBuilder.Model.GetEntityTypes())
+            {
+                if (typeof(AuditEntity).IsAssignableFrom(entityType.ClrType))
+                {
+                    var method = typeof(WriteDBContext)
+                        .GetMethod(nameof(SetSoftDeleteFilter),
+                            BindingFlags.NonPublic | BindingFlags.Static)
+                        ?.MakeGenericMethod(entityType.ClrType);
 
+                    method?.Invoke(null, new object[] { modelBuilder });
+                }
+            }
 
         }// OnModelCreating Method end
+
+        private static void SetSoftDeleteFilter<TEntity>(ModelBuilder builder)
+        where TEntity : AuditEntity
+        {
+            builder.Entity<TEntity>()
+                .HasQueryFilter(e => !e.IsDeleted);
+        }
     }// WriteDBContext class end
 }

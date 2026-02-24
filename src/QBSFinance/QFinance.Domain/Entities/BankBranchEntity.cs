@@ -4,7 +4,7 @@ using System.Text;
 
 namespace QFinance.Domain.Entities
 {
-    public class BankBranchEntity : AuditEntity
+    public class BankBranchEntity : AuditEntity, IFilterAuditEntity
     {
         public long BankId { get; set; }
         public string BankBranchName { get; set; }
@@ -12,6 +12,9 @@ namespace QFinance.Domain.Entities
         // Navigation
         public BankEntity Bank { get; set; }
         public ICollection<BankAccountEntity> BankAccounts { get; set; } = new List<BankAccountEntity>();
+
+        public long? CompanyId { get; set; }
+        public long? BranchId { get; set; }
 
     }
 }

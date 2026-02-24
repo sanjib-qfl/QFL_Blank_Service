@@ -1,6 +1,8 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using QFinance.Infrastructure.Pagination;
-using QFinance.Infrastructure.ReadDB;
+using QFinance.Domain.Entities;
+using QFinance.Domain.Pagination;
+using QFinance.Domain.Pagination.Helper;
+using QFinance.Infrastructure.DBContext.ReadDB;
 using System;
 using System.Collections.Generic;
 using System.Linq.Expressions;
@@ -9,7 +11,7 @@ using System.Text;
 
 namespace QFinance.Infrastructure.BaseRepository
 {
-    public class BaseRepository<T> : IBaseRepository<T> where T : class
+    public class BaseRepository<T> : IBaseRepository<T> where T : AuditEntity
     {
         protected readonly ReadDbContext _context;
 
@@ -23,23 +25,6 @@ namespace QFinance.Infrastructure.BaseRepository
             _context.Entry(entity).State = EntityState.Detached;
         }
 
-        public virtual async Task CreateAsync(T entity)
-        {
-            await _context.Set<T>().AddAsync(entity);
-            //await SaveChangeAsync();
-        }
-        public T Creates(T entity)
-        {
-            _context.Add(entity);
-            SaveChange();
-            return entity;
-        }
-
-        public virtual async Task CreateListAsync(List<T> entity)
-        {
-            await _context.Set<T>().AddRangeAsync(entity);
-            //await SaveChangeAsync();
-        }
 
 
         public Task<T> FirstOrDefaultAsync(Expression<Func<T, bool>> expression)
@@ -72,26 +57,7 @@ namespace QFinance.Infrastructure.BaseRepository
         }
 
 
-        public void Update(T entity)
-        {
-            _context.Entry(entity).State = EntityState.Modified;
-            //SaveChange();
-        }
-
-
-        public virtual async Task UpdateRange(List<T> entryList)
-        {
-            _context.Set<T>().UpdateRange(entryList);
-            //SaveChange();
-        }
-
-        public virtual void UpdateLatest(T entity)
-        {
-            _context.Set<T>().Update(entity);
-            //SaveChange();
-        }
-
-        public virtual IQueryable<T> QueryAll(Expression<Func<T, bool>> expression)
+        public async Task<IQueryable<T>> QueryAll(Expression<Func<T, bool>> expression)
         {
             return expression != null
                 ? _context.Set<T>().AsQueryable().Where(expression)
@@ -99,40 +65,72 @@ namespace QFinance.Infrastructure.BaseRepository
                     .AsNoTracking();
         }
 
-        public virtual async Task Delete(T entity)
+        public async Task<IQueryable<T>> ApplySorting<T>(IQueryable<T> query, string orderBy, string sortBy)
         {
-            _context.Set<T>().Remove(entity);
-            //SaveChange();
+            if (string.IsNullOrWhiteSpace(orderBy))
+                orderBy = "Id";
+
+            var parameter = Expression.Parameter(typeof(T), "x");
+            var property = Expression.Property(parameter, orderBy);
+            var lambda = Expression.Lambda(property, parameter);
+
+            string methodName = sortBy?.ToUpper() == "DESC" ? "OrderByDescending" : "OrderBy";
+
+            var result = typeof(Queryable).GetMethods()
+                .First(m => m.Name == methodName
+                            && m.GetParameters().Length == 2)
+                .MakeGenericMethod(typeof(T), property.Type)
+                .Invoke(null, new object[] { query, lambda });
+
+            return (IQueryable<T>)result;
         }
 
-        public async Task DeleteRange(List<T> entryList)
+
+        public async Task<Expression<Func<T, bool>>> GenerateLikeFilter(T entity, Dictionary<string, string> filterDict, string[] allowedFilters)
         {
-            _context.Set<T>().RemoveRange(entryList);
-            //SaveChange();
+            var expr = PredicateBuilder.True<T>();
+            foreach (var filter in filterDict)
+            {
+                if (!allowedFilters.Contains(filter.Key.ToLower()))
+                    continue;
+
+                //var filterExpr = DynamicExpressionBuilder
+                //    .BuildEqualsExpression<BankEntity>(filter.Key, filter.Value);
+
+                var filterExpr = DynamicExpressionBuilder
+                    .BuildSqlLikeExpression<T>(filter.Key, filter.Value);
+
+                expr = expr.And(filterExpr);
+            }
+            return expr;
         }
 
-        public async Task<int> SaveChangeAsync()
+
+        public async Task<Expression<Func<T, bool>>> GenerateNestedLikeFilter(T entity, Dictionary<string, string> filterDict, HashSet<string> allowedFilters)
         {
-            return await _context.SaveChangesAsync();
+            var parameter = Expression.Parameter(typeof(T), "x");
+            Expression body = Expression.Constant(true);
+
+            if (filterDict != null)
+            {
+                foreach (var filter in filterDict)
+                {
+                    if (!allowedFilters.Contains(filter.Key))
+                        continue;
+
+                    var filterExpr = DynamicExpressionBuilder
+                        .BuildNestedSqlLikeExpression<T>(
+                            parameter,
+                            filter.Key,
+                            filter.Value
+                        );
+
+                    body = Expression.AndAlso(body, filterExpr);
+                }
+            }
+            var expr = Expression.Lambda<Func<T, bool>>(body, parameter);
+            return expr;
         }
 
-        public int SaveChange()
-        {
-            return _context.SaveChanges();
-        }
-
-        public virtual async Task<IPagedList<T>> PaginateAsync(Expression<Func<T, bool>> expression,
-            GeneralPaginationQuery paginationQuery = null)
-        {
-            var query = QueryAll(expression);
-
-            //query = query.OrderBy("Id DESC");
-
-            var gg = query.ToQueryString();
-
-
-            return await query.ToPagedListAsync(paginationQuery.PageNumber,
-                paginationQuery.Pagination ? paginationQuery.PageSize : 10000);
-        }
     }
 }

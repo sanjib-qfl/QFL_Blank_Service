@@ -3,6 +3,7 @@ using Org.BouncyCastle.Bcpg;
 using QFinance.Domain.Entities;
 using System;
 using System.Collections.Generic;
+using System.Reflection;
 using System.Text;
 
 namespace QFinance.Infrastructure.ReadDB
@@ -72,6 +73,9 @@ namespace QFinance.Infrastructure.ReadDB
                       .OnDelete(DeleteBehavior.Restrict);
             });
 
+
+
+
             modelBuilder.Entity<CompanyBranchEntity>(entity =>
             {
                 entity.HasKey(e => e.Id);
@@ -82,12 +86,30 @@ namespace QFinance.Infrastructure.ReadDB
             });
 
 
+            foreach (var entityType in modelBuilder.Model.GetEntityTypes())
+            {
+                if (typeof(AuditEntity).IsAssignableFrom(entityType.ClrType))
+                {
+                    var method = typeof(ReadDbContext)
+                        .GetMethod(nameof(SetSoftDeleteFilter),
+                            BindingFlags.NonPublic | BindingFlags.Static)
+                        ?.MakeGenericMethod(entityType.ClrType);
+
+                    method?.Invoke(null, new object[] { modelBuilder });
+                }
+            }
+
 
         }// OnModelCreating Method end
 
 
 
-
+        private static void SetSoftDeleteFilter<TEntity>(ModelBuilder builder)
+        where TEntity : AuditEntity
+        {
+            builder.Entity<TEntity>()
+                .HasQueryFilter(e => !e.IsDeleted);
+        }
 
 
     }// ReadDBContext Class end

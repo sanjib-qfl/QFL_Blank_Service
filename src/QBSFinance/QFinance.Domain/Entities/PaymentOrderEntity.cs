@@ -6,7 +6,7 @@ using System.Text;
 
 namespace QFinance.Domain.Entities
 {
-    public class PaymentOrderEntity : AuditEntity
+    public class PaymentOrderEntity : AuditEntity, IFilterAuditEntity
     {
         [Required]
         public DateTime Date { get; set; }
@@ -43,5 +43,8 @@ namespace QFinance.Domain.Entities
 
         // Navigation
         public BankAccountEntity BankAccountEntity { get; set; }
+
+        public long? CompanyId { get; set; }
+        public long? BranchId { get; set; }
     }
 }

@@ -1,12 +1,7 @@
-﻿using Microsoft.AspNetCore.Http.HttpResults;
-using QFinance.Application.Interfaces;
+﻿using QFinance.Application.Interfaces;
 using QFinance.Application.RedisService;
 using QFinance.Domain.CommonModel;
 using QFinance.Domain.Entities;
-using QFinance.Infrastructure.ReadDB.IRepositories;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace QFinance.Application.Services
 {

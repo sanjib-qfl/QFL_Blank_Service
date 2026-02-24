@@ -1,15 +1,12 @@
 ﻿using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.SignalR.Protocol;
 using Microsoft.Extensions.Logging;
-using Npgsql.Replication;
 using QFinance.Application.RedisService;
 using QFinance.Domain.CommonModel;
 using QFinance.Domain.Entities;
-using QFinance.Infrastructure.ReadDB.IRepositories;
 using System.Net;
 using System.Text.Json;
 
-namespace QFinance.Infrastructure.Middleware
+namespace QFinance.Application.Middleware
 {
     public class ExceptionMiddleware
     {

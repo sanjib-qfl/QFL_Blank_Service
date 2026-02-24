@@ -4,7 +4,7 @@ using System.Text;
 
 namespace QFinance.Domain.Entities
 {
-    public class ApplicationMessageTemplete : AuditEntity
+    public class ApplicationMessageTemplete : AuditEntity, IFilterAuditEntity
     {
         public string? TempleteName { get; set; }
         public int MessageCode { get; set; } = 0;
@@ -17,5 +17,7 @@ namespace QFinance.Domain.Entities
         public bool IsEmailSend { get; set; } = false;
         public string? EmailSubject { get; set; }
         public string? EmailBody { get; set; }
+        public long? CompanyId { get; set; }
+        public long? BranchId { get; set; }
     }
 }

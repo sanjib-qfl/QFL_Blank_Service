@@ -1,7 +1,8 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using QFinance.Domain.Entities;
+using QFinance.Domain.Pagination;
 using QFinance.Infrastructure.Data;
-using QFinance.Infrastructure.Pagination;
-using QFinance.Infrastructure.WriteDB;
+using QFinance.Infrastructure.DBContext.WriteDB;
 using System;
 using System.Collections.Generic;
 using System.Linq.Expressions;
@@ -10,7 +11,7 @@ using System.Text;
 
 namespace QFinance.Infrastructure.BaseRepository
 {
-    public class W_BaseRepository<T> : IBaseRepository<T> where T : class
+    public class W_BaseRepository<T> : IW_BaseRepository<T> where T : AuditEntity
     {
         protected readonly WriteDBContext _context;
 
@@ -41,37 +42,7 @@ namespace QFinance.Infrastructure.BaseRepository
             await _context.Set<T>().AddRangeAsync(entity);
             //await SaveChangeAsync();
         }
-
-
-        public Task<T> FirstOrDefaultAsync(Expression<Func<T, bool>> expression)
-        {
-            return _context.Set<T>().FirstOrDefaultAsync(expression);
-        }
-
-        public async Task<List<T>> FindAsync(Expression<Func<T, bool>> expression)
-        {
-            try
-            {
-                if (expression == null)
-                {
-                    return await _context.Set<T>().ToListAsync();
-                }
-
-                return await _context.Set<T>().Where(expression).ToListAsync();
-            }
-            catch (Exception ex)
-            {
-
-                throw new Exception(ex.Message);
-            }
-        }
-
-
-        public async Task<T> FindFirstOrDefaultAsync(Expression<Func<T, bool>> expression)
-        {
-            return await _context.Set<T>().AsNoTracking().FirstOrDefaultAsync(expression);
-        }
-
+        
 
         public void Update(T entity)
         {
@@ -92,14 +63,7 @@ namespace QFinance.Infrastructure.BaseRepository
             //SaveChange();
         }
 
-        public virtual IQueryable<T> QueryAll(Expression<Func<T, bool>> expression)
-        {
-            return expression != null
-                ? _context.Set<T>().AsQueryable().Where(expression)
-                : _context.Set<T>().AsQueryable()
-                    .AsNoTracking();
-        }
-
+       
         public virtual async Task Delete(T entity)
         {
             _context.Set<T>().Remove(entity);
@@ -122,18 +86,16 @@ namespace QFinance.Infrastructure.BaseRepository
             return _context.SaveChanges();
         }
 
-        public virtual async Task<IPagedList<T>> PaginateAsync(Expression<Func<T, bool>> expression,
-            GeneralPaginationQuery paginationQuery = null)
+
+        public Task SoftDelete(T entity, string userName)
         {
-            var query = QueryAll(expression);
+            entity.IsDeleted = true;
+            entity.DeletedAt = DateTime.UtcNow;
+            entity.DeletedBy = userName; // replace with logged-in user
 
-            //query = query.OrderBy("Id DESC");
+            _context.Set<T>().Update(entity);
 
-            var gg = query.ToQueryString();
-
-
-            return await query.ToPagedListAsync(paginationQuery.PageNumber,
-                paginationQuery.Pagination ? paginationQuery.PageSize : 10000);
+            return Task.CompletedTask;
         }
     }
 }

@@ -1,17 +1,24 @@
-﻿using Mapster;
+﻿using Microsoft.Extensions.DependencyInjection;
 using QFinance.Domain.DTOs;
 using QFinance.Domain.Entities;
-using QFinance.Domain.Models.Company;
-
+using Mapster;
+using System.Reflection;
 
 namespace QFinance.Infrastructure.Mapping
 {
-    public class MappingConfig : IRegister
+    public static class MappingConfig 
     {
-        public void Register(TypeAdapterConfig config)
+        public static void RegisterMapsterConfiguration(this IServiceCollection services)
         {
-            config.NewConfig<CompanyEntity, CompanyDto>();
-            config.NewConfig<CompanyAddRequestModel, CompanyEntity>();
+            TypeAdapterConfig<BankBranchEntity, BankBranchDto>
+                .NewConfig()
+                .Map(dest => dest.BankName, src => src.Bank != null ? src.Bank.BankName : null);
+
+
+
+
+            TypeAdapterConfig.GlobalSettings.Scan(Assembly.GetExecutingAssembly());
+
         }
     }
 }

@@ -6,7 +6,7 @@ using System.Text;
 
 namespace QFinance.Domain.Entities
 {
-    public class BankAccountEntity : AuditEntity
+    public class BankAccountEntity : AuditEntity, IFilterAuditEntity
     {
         [Required]
         public string BankName { get; set; } = null!;
@@ -14,7 +14,7 @@ namespace QFinance.Domain.Entities
         public long? BankAccountId { get; set; }
 
         [Required]
-        public long BranchId { get; set; }
+        public long BankBranchId { get; set; }
 
         [Required]
         public string BranchName { get; set; } = null!;
@@ -71,5 +71,7 @@ namespace QFinance.Domain.Entities
         public BankBranchEntity BankBranch { get; set; }
 
         public ICollection<PaymentOrderEntity> PaymentOrders { get; set; } = new List<PaymentOrderEntity>();
+        public long? CompanyId { get; set; }
+        public long? BranchId { get; set; }
     }
 }

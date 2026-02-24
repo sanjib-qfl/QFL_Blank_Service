@@ -1,7 +1,7 @@
 ﻿using MapsterMapper;
 using Microsoft.AspNetCore.Mvc;
 using QFinance.Application.Interfaces;
-using QFinance.Domain.Models.Company;
+using QFinance.Domain.RequestModels.Company;
 
 namespace QFinance.Api.Controllers
 {
@@ -29,5 +29,26 @@ namespace QFinance.Api.Controllers
         {   var result = await _companyService.getAllCompany();
             return Ok(await _reqAndResService.Success(6003, result));
         }
+
+        [HttpPost("GetAllCompanyWithPagination")]
+        public async Task<IActionResult> GetAllCompanyWithPagination(CompaniesWithFilterAndPaginationRequestModel reqModel)
+        {   var result = await _companyService.getAllComapnyWithPagination(reqModel);
+            return Ok(await _reqAndResService.Success(6003, result));
+        }
+
+        [HttpPut]
+        public async Task<IActionResult> UpdateCompany(CompanyUpdateRequestModel model)
+        {
+            var result = await _companyService.updateCompany(model);
+            return Ok(await _reqAndResService.Success(6005, result));
+        }
+
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> DeleteCompany(int id)
+        {
+            var result = await _companyService.deleteCompany(id);
+            return Ok(await _reqAndResService.Success(6006, result));
+        }
+
     }
 }

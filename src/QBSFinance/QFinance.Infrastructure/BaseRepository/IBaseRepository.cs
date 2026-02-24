@@ -1,28 +1,24 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using QFinance.Infrastructure.Pagination;
+using QFinance.Domain.Pagination;
 using System;
 using System.Collections.Generic;
 using System.Linq.Expressions;
 using System.Text;
+using static Microsoft.EntityFrameworkCore.DbLoggerCategory.Database;
 
 namespace QFinance.Infrastructure.BaseRepository
 {
     public interface IBaseRepository<T>
     {
-        Task CreateAsync(T entity);
+        
         Task<List<T>> FindAsync(Expression<Func<T, bool>> expression);
-        IQueryable<T> QueryAll(Expression<Func<T, bool>> expression = null);
+        Task<IQueryable<T>> QueryAll(Expression<Func<T, bool>> expression = null);
+        Task<IQueryable<T>> ApplySorting<T>(IQueryable<T> query, string orderBy, string sortBy);
         Task<T> FindFirstOrDefaultAsync(Expression<Func<T, bool>> expression);
         Task<T> FirstOrDefaultAsync(Expression<Func<T, bool>> expression);
-        T Creates(T entity);
-        void Update(T entity);
-        void UpdateLatest(T entity);
-        Task UpdateRange(List<T> entryList);
-        Task CreateListAsync(List<T> entity);
-        Task Delete(T entity);
-        Task DeleteRange(List<T> entryList);
-        Task<IPagedList<T>> PaginateAsync(Expression<Func<T, bool>> expression, GeneralPaginationQuery paging = null);
-        Task<int> SaveChangeAsync();
-        int SaveChange();
+
+        Task<Expression<Func<T, bool>>> GenerateLikeFilter(T entity, Dictionary<string, string> filterDict, string[] allowedFilters);
+        Task<Expression<Func<T, bool>>> GenerateNestedLikeFilter(T entity, Dictionary<string, string> filterDict, HashSet<string> allowedFilters);
+
     }
 }
